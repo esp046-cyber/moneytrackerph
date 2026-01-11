@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayPH Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 1%;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0c1e7f 0%, #1a2f9f 100%);
+            padding: 20px 1%;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin: 1%;
+            padding: 20px;
+            border-radius: 16px;
+            color: white;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .balance-label {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .balance-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 11px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1%;
+            padding: 1%;
+            margin: 1% 0;
+        }
+
+        .action-btn {
+            background: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+            background: #f0f0f0;
+        }
+
+        .action-icon {
+            font-size: 28px;
+        }
+
+        .action-text {
+            text-align: left;
+        }
+
+        .action-label {
+            font-size: 13px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .action-sub {
+            font-size: 10px;
+            color: #666;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            padding: 1%;
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .transactions {
+            padding: 1%;
+            padding-bottom: 20px;
+        }
+
+        .transaction-item {
+            background: white;
+            padding: 14px;
+            margin-bottom: 1%;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #f0f0f0;
+        }
+
+        .transaction-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .transaction-details {
+            flex: 1;
+        }
+
+        .transaction-details h4 {
+            font-size: 12px;
+            margin-bottom: 3px;
+            color: #333;
+        }
+
+        .transaction-details p {
+            font-size: 10px;
+            color: #999;
+        }
+
+        .transaction-right {
+            text-align: right;
+        }
+
+        .transaction-amount {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .amount-positive {
+            color: #10b981;
+        }
+
+        .amount-negative {
+            color: #ef4444;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .delete-btn:active {
+            color: #ef4444;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: flex-end;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            border-radius: 20px 20px 0 0;
+            padding: 24px;
+            animation: slideUp 0.3s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .type-btn {
+            padding: 12px;
+            border: 2px solid #f0f0f0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .type-btn.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty-text {
+            font-size: 13px;
+        }
+
+        .success-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 2000;
+            min-width: 280px;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>PayPH Tracker</h1>
+            <p>Personal Money Tracker • Offline Storage</p>
+        </div>
+
+        <div class="balance-card">
+            <div class="balance-label">Current Balance</div>
+            <div class="balance-amount" id="balanceDisplay">₱ 0.00</div>
+            <div class="balance-stats">
+                <div class="stat-item">
+                    <div class="stat-label">Income</div>
+                    <div class="stat-value" id="totalIncome">₱ 0.00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Expenses</div>
+                    <div class="stat-value" id="totalExpense">₱ 0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="action-btn" id="addIncomeBtn">
+                <div class="action-icon">💰</div>
+                <div class="action-text">
+                    <div class="action-label">Add Income</div>
+                    <div class="action-sub">Record money in</div>
+                </div>
+            </button>
+            <button class="action-btn" id="addExpenseBtn">
+                <div class="action-icon">💸</div>
+                <div class="action-text">
+                    <div class="action-label">Add Expense</div>
+                    <div class="action-sub">Track spending</div>
+                </div>
+            </button>
+        </div>
+
+        <div class="section-title">
+            <span>Transaction History</span>
+            <button class="clear-btn" id="clearAllBtn">Clear All</button>
+        </div>
+        <div class="transactions" id="transactionsList">
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <div class="empty-text">No transactions yet.<br>Add your first transaction above!</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="transactionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Add Transaction</div>
+                <button class="close-btn" id="closeModal">×</button>
+            </div>
+            <form id="transactionForm">
+                <div class="type-selector">
+                    <button type="button" class="type-btn active" id="incomeTypeBtn" data-type="income">
+                        💰 Income
+                    </button>
+                    <button type="button" class="type-btn" id="expenseTypeBtn" data-type="expense">
+                        💸 Expense
+                    </button>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Description</label>
+                    <input type="text" class="input-field" id="description" placeholder="e.g., Salary, Groceries, Bills" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Amount (₱)</label>
+                    <input type="number" class="input-field" id="amount" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Category</label>
+                    <select class="input-field" id="category" required>
+                        <option value="">Select category</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Notes (Optional)</label>
+                    <input type="text" class="input-field" id="notes" placeholder="Add notes">
+                </div>
+                <button type="submit" class="submit-btn">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="success-message" id="successMessage">
+        <div class="success-icon">✓</div>
+        <div style="font-size: 16px; font-weight: 600;">Transaction Added!</div>
+        <div style="font-size: 12px; color: #666; margin-top: 8px;">Your balance has been updated</div>
+    </div>
+
+    <script>
+        const categories = {
+            income: ['Salary', 'Freelance', 'Business', 'Gift', 'Investment', 'Other'],
+            expense: ['Food', 'Transport', 'Bills', 'Shopping', 'Entertainment', 'Health', 'Education', 'Other']
+        };
+
+        let transactions = [];
+        let currentType = 'income';
+
+        // Load from storage
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('payph_transactions');
+                if (saved) {
+                    transactions = JSON.parse(saved);
+                    renderAll();
+                }
+            } catch (e) {
+                console.log('Loading data failed:', e);
+            }
+        }
+
+        // Save to storage
+        function saveData() {
+            try {
+                localStorage.setItem('payph_transactions', JSON.stringify(transactions));
+            } catch (e) {
+                console.log('Saving data failed:', e);
+            }
+        }
+
+        // Calculate totals
+        function calculateTotals() {
+            let income = 0;
+            let expense = 0;
+            
+            transactions.forEach(t => {
+                if (t.type === 'income') {
+                    income += t.amount;
+                } else {
+                    expense += t.amount;
+                }
+            });
+
+            return { income, expense, balance: income - expense };
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return '₱ ' + amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Update UI
+        function updateUI() {
+            const totals = calculateTotals();
+            document.getElementById('balanceDisplay').textContent = formatCurrency(totals.balance);
+            document.getElementById('totalIncome').textContent = formatCurrency(totals.income);
+            document.getElementById('totalExpense').textContent = formatCurrency(totals.expense);
+        }
+
+        // Render transactions
+        function renderTransactions() {
+            const list = document.getElementById('transactionsList');
+            
+            if (transactions.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <div class="empty-text">No transactions yet.<br>Add your first transaction above!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = transactions.map((t, index) => `
+                <div class="transaction-item">
+                    <div class="transaction-left">
+                        <div class="transaction-icon">${t.type === 'income' ? '💰' : '💸'}</div>
+                        <div class="transaction-details">
+                            <h4>${t.description}</h4>
+                            <p>${t.category} • ${t.date}</p>
+                        </div>
+                    </div>
+                    <div class="transaction-right">
+                        <div class="transaction-amount ${t.type === 'income' ? 'amount-positive' : 'amount-negative'}">
+                            ${t.type === 'income' ? '+' : '-'} ${formatCurrency(t.amount)}
+                        </div>
+                        <button class="delete-btn" onclick="deleteTransaction(${index})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAll() {
+            updateUI();
+            renderTransactions();
+        }
+
+        // Delete transaction
+        function deleteTransaction(index) {
+            if (confirm('Delete this transaction?')) {
+                transactions.splice(index, 1);
+                saveData();
+                renderAll();
+            }
+        }
+
+        // Modal functions
+        function openModal(type) {
+            currentType = type;
+            document.getElementById('transactionModal').classList.add('active');
+            document.getElementById('modalTitle').textContent = type === 'income' ? 'Add Income' : 'Add Expense';
+            
+            // Update type buttons
+            document.getElementById('incomeTypeBtn').classList.toggle('active', type === 'income');
+            document.getElementById('expenseTypeBtn').classList.toggle('active', type === 'expense');
+            
+            // Update categories
+            updateCategories(type);
+        }
+
+        function closeModal() {
+            document.getElementById('transactionModal').classList.remove('active');
+            document.getElementById('transactionForm').reset();
+        }
+
+        function updateCategories(type) {
+            const select = document.getElementById('category');
+            select.innerHTML = '<option value="">Select category</option>' +
+                categories[type].map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        }
+
+        function showSuccess() {
+            const msg = document.getElementById('successMessage');
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 2000);
+        }
+
+        // Event listeners
+        document.getElementById('addIncomeBtn').addEventListener('click', () => openModal('income'));
+        document.getElementById('addExpenseBtn').addEventListener('click', () => openModal('expense'));
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+
+        document.getElementById('incomeTypeBtn').addEventListener('click', function() {
+            currentType = 'income';
+            this.classList.add('active');
+            document.getElementById('expenseTypeBtn').classList.remove('active');
+            updateCategories('income');
+        });
+
+        document.getElementById('expenseTypeBtn').addEventListener('click', function() {
+            currentType = 'expense';
+            this.classList.add('active');
+            document.getElementById('incomeTypeBtn').classList.remove('active');
+            updateCategories('expense');
+        });
+
+        document.getElementById('transactionModal').addEventListener('click', (e) => {
+            if (e.target.id === 'transactionModal') closeModal();
+        });
+
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            if (confirm('Clear all transactions? This cannot be undone.')) {
+                transactions = [];
+                saveData();
+                renderAll();
+            }
+        });
+
+        // Form submission
+        document.getElementById('transactionForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const transaction = {
+                type: currentType,
+                description: document.getElementById('description').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                category: document.getElementById('category').value,
+                notes: document.getElementById('notes').value,
+                date: new Date().toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                }),
+                timestamp: Date.now()
+            };
+
+            transactions.unshift(transaction);
+            saveData();
+            renderAll();
+            showSuccess();
+            closeModal();
+            e.target.reset();
+        });
+
+        // Initialize
+        window.addEventListener('load', () => {
+            loadData();
+            updateCategories('income');
+        });
+    </script>
+</body>
+</html>
